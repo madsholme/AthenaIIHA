@@ -1,0 +1,170 @@
+[
+  {
+    "Decimal": 2,
+    "Key": "LayerHeight",
+    "Name": "Layer Height",
+    "Type": "mm"
+  },
+  {
+    "Decimal": 0,
+    "Key": "SolidArea",
+    "Name": "Solid Area",
+    "Type": "px"
+  },
+  {
+    "Decimal": 0,
+    "Key": "AreaCount",
+    "Name": "Area Count",
+    "Type": "#"
+  },
+  {
+    "Decimal": 0,
+    "Key": "LargestArea",
+    "Name": "Largest Area",
+    "Type": "px"
+  },
+  {
+    "Decimal": 0,
+    "Key": "Speed",
+    "Name": "Speed",
+    "Type": "mm/s"
+  },
+  {
+    "Decimal": 2,
+    "Key": "Cure",
+    "Name": "Cure Time",
+    "Type": "s"
+  },
+  {
+    "Decimal": 2,
+    "Key": "Pressure",
+    "Name": "Pressure",
+    "Type": "Pressure"
+  },
+  {
+    "Decimal": 2,
+    "Key": "TemperatureInside",
+    "Name": "Resin Temp",
+    "Type": "°C"
+  },
+  {
+    "Decimal": 2,
+    "Key": "TemperatureOutside",
+    "Name": "UV Temp",
+    "Type": "°C"
+  },
+  {
+    "Decimal": 2,
+    "Key": "LayerTime",
+    "Name": "Layer Time",
+    "Type": "s"
+  },
+  {
+    "Decimal": 2,
+    "Key": "LiftHeight",
+    "Name": "Lift Height",
+    "Type": "mm"
+  },
+  {
+    "Decimal": 2,
+    "Key": "TemperatureMCU",
+    "Name": "MCU Temp",
+    "Type": "°C"
+  },
+  {
+    "Decimal": 2,
+    "Key": "TemperatureInsideTarget",
+    "Name": "Resin Temp Target",
+    "Type": "°C"
+  },
+  {
+    "Decimal": 2,
+    "Key": "TemperatureOutsideTarget",
+    "Name": "UV Temp Target",
+    "Type": "°C"
+  },
+  {
+    "Decimal": 2,
+    "Key": "TemperatureMCUTarget",
+    "Name": "MCU Temp Target",
+    "Type": "°C"
+  },
+  {
+    "Decimal": 0,
+    "Key": "MCUFanRPM",
+    "Name": "MCU Fan RPM",
+    "Type": "RPM"
+  },
+  {
+    "Decimal": 0,
+    "Key": "UVFanRPM",
+    "Name": "UV Fan RPM",
+    "Type": "RPM"
+  },
+  {
+    "Decimal": 2,
+    "Key": "DynamicWait",
+    "Name": "Dynamic Wait Time",
+    "Type": "s"
+  },
+  {
+    "Decimal": 2,
+    "Key": "TemperatureVat",
+    "Name": "VAT Temp",
+    "Type": "°C"
+  },
+  {
+    "Decimal": 2,
+    "Key": "TemperatureVatTarget",
+    "Name": "VAT Temp Target",
+    "Type": "°C"
+  },
+  {
+    "Decimal": 0,
+    "Key": "PTCFanRPM",
+    "Name": "PTC Fan RPM",
+    "Type": "RPM"
+  },
+  {
+    "Decimal": 0,
+    "Key": "AEGISFanRPM",
+    "Name": "AEGIS Fan RPM",
+    "Type": "RPM"
+  },
+  {
+    "Decimal": 2,
+    "Key": "TemperatureChamber",
+    "Name": "Chamber Temp",
+    "Type": "°C"
+  },
+  {
+    "Decimal": 2,
+    "Key": "TemperatureChamberTarget",
+    "Name": "Chamber Temp Target",
+    "Type": "°C"
+  },
+  {
+    "Decimal": 2,
+    "Key": "TemperaturePTC",
+    "Name": "PTC Temp",
+    "Type": "°C"
+  },
+  {
+    "Decimal": 2,
+    "Key": "TemperaturePTCTarget",
+    "Name": "PTC Temp Target",
+    "Type": "°C"
+  },
+  {
+    "Decimal": 0,
+    "Key": "VOCInlet",
+    "Name": "VOC Index Inlet",
+    "Type": "VOC"
+  },
+  {
+    "Decimal": 0,
+    "Key": "VOCOutlet",
+    "Name": "VOC Index Outlet",
+    "Type": "VOC"
+  }
+]

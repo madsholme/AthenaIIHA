@@ -1,0 +1,26 @@
+{
+  "consumables": [
+    {
+      "Max": 60000,
+      "Name": "VatFilm",
+      "Title": "Vat Film Lifespan",
+      "Usage": 8.763333333333334,
+      "Used": 5258
+    }
+  ],
+  "disk": false,
+  "heat": false,
+  "power": false,
+  "space": false,
+  "storage": false,
+  "swap": false,
+  "tstat": {
+    "TotalCompletePrints": "4",
+    "TotalCureTime": "2h47m48s",
+    "TotalLayers": "5258",
+    "TotalPlatePrints": "5",
+    "TotalPrintTime": "19h47m56s",
+    "TotalResinCost": "4.04",
+    "TotalResinVolume": "80.79 ml"
+  }
+}

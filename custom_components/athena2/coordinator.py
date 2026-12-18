@@ -1,120 +1,102 @@
-"""DataUpdateCoordinator for Athena II printer."""
+"""Independent polling lifecycles for one printer."""
+
 from __future__ import annotations
 
 import asyncio
-from datetime import timedelta
 import logging
-from typing import Any
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from datetime import timedelta
 
 import aiohttp
-import async_timeout
-
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .const import ANALYTIC_METRICS, ENDPOINT_ANALYTIC_VALUE, ENDPOINT_STATUS
+from .api import AthenaClient
+from .const import (
+    CONF_SCAN_INTERVAL,
+    DEFAULT_PORT,
+    DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+    MANUFACTURER,
+    MODEL,
+)
+from .data import Readings
 
 _LOGGER = logging.getLogger(__name__)
+Polling = DataUpdateCoordinator[Readings]
 
 
-class Athena2Coordinator(DataUpdateCoordinator[dict[str, Any]]):
-    """Class to manage fetching Athena II data from the printer."""
+@dataclass
+class AthenaRuntime:
+    """Shared resources owned by one config entry."""
 
-    def __init__(
-        self,
-        hass: HomeAssistant,
-        session: aiohttp.ClientSession,
-        host: str,
-        port: int,
-        scan_interval: int,
-    ) -> None:
-        """Initialize the coordinator."""
-        self.host = host
-        self.port = port
-        self._session = session
-        self._status_url = f"http://{host}:{port}{ENDPOINT_STATUS}"
+    client: AthenaClient
+    device: DeviceInfo
+    status: Polling
+    analytics: Polling
+    maintenance: Polling
+    camera: Polling
 
-        super().__init__(
+
+async def async_create_runtime(
+    hass: HomeAssistant, entry: ConfigEntry
+) -> AthenaRuntime:
+    host = entry.data[CONF_HOST]
+    interval = entry.options.get(
+        CONF_SCAN_INTERVAL, entry.data.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+    )
+    client = AthenaClient(
+        async_get_clientsession(hass), host, entry.data.get(CONF_PORT, DEFAULT_PORT)
+    )
+
+    def poll(read: Callable[[], Awaitable[Readings]], seconds: int) -> Polling:
+        async def update() -> Readings:
+            try:
+                return await read()
+            except ValueError as err:
+                raise UpdateFailed(str(err)) from err
+
+        return DataUpdateCoordinator(
             hass,
             _LOGGER,
-            name="Athena II",
-            update_interval=timedelta(seconds=scan_interval),
+            config_entry=entry,
+            name=f"Athena II {host} {read.__name__}",
+            update_interval=timedelta(seconds=seconds),
+            update_method=update,
+            always_update=False,
         )
 
-    async def _async_update_data(self) -> dict[str, Any]:
-        """Fetch data from the printer."""
+    status = poll(client.status, interval)
+    await status.async_config_entry_first_refresh()
+    analytics = poll(client.analytics, interval)
+    maintenance = poll(client.maintenance, max(300, interval))
+    camera = poll(client.camera_state, max(60, interval))
+
+    async def identity() -> dict:
         try:
-            async with async_timeout.timeout(10):
-                response = await self._session.get(self._status_url)
-                response.raise_for_status()
-                data = await response.json()
+            return await client.identity()
+        except (aiohttp.ClientError, TimeoutError, ValueError):
+            _LOGGER.debug("Printer metadata unavailable for %s", host)
+            return {}
 
-                # Validate that we have essential data
-                if "Status" not in data:
-                    raise UpdateFailed("Invalid response from printer - missing Status field")
-
-                # Fetch analytic data
-                analytic_data = await self._fetch_analytic_data()
-                data.update(analytic_data)
-
-                # Parse and normalize data
-                normalized_data = self._normalize_data(data)
-
-                return normalized_data
-
-        except asyncio.TimeoutError as err:
-            raise UpdateFailed(f"Timeout communicating with printer at {self.host}") from err
-        except aiohttp.ClientError as err:
-            raise UpdateFailed(f"Error communicating with printer at {self.host}: {err}") from err
-        except ValueError as err:
-            raise UpdateFailed(f"Invalid JSON response from printer at {self.host}") from err
-
-    async def _fetch_analytic_data(self) -> dict[str, Any]:
-        """Fetch analytic sensor values."""
-        analytic_data = {}
-
-        try:
-            # Fetch all analytic metrics in parallel
-            for metric_id, metric_key in ANALYTIC_METRICS.items():
-                url = f"http://{self.host}:{self.port}{ENDPOINT_ANALYTIC_VALUE}/{metric_id}"
-                try:
-                    async with async_timeout.timeout(5):
-                        response = await self._session.get(url)
-                        if response.status == 200:
-                            value = await response.text()
-                            try:
-                                analytic_data[metric_key] = float(value.strip())
-                            except ValueError:
-                                _LOGGER.debug("Could not parse analytic value for %s: %s", metric_key, value)
-                except (asyncio.TimeoutError, aiohttp.ClientError) as err:
-                    _LOGGER.debug("Error fetching analytic metric %s: %s", metric_key, err)
-                    continue
-        except Exception as err:  # pylint: disable=broad-except
-            _LOGGER.warning("Error fetching analytic data: %s", err)
-
-        return analytic_data
-
-    def _normalize_data(self, data: dict[str, Any]) -> dict[str, Any]:
-        """Normalize and convert units in the data."""
-        normalized = data.copy()
-
-        # Parse percentage strings (e.g., "49%" -> 49)
-        for key in ["disk", "mem", "proc"]:
-            if key in normalized and isinstance(normalized[key], str):
-                try:
-                    normalized[key] = float(normalized[key].rstrip("%"))
-                except (ValueError, AttributeError):
-                    _LOGGER.warning("Could not parse percentage value for %s: %s", key, normalized[key])
-
-        # Parse temperature string (e.g., "41.35°C" -> 41.35)
-        if "temp" in normalized and isinstance(normalized["temp"], str):
-            try:
-                normalized["temp"] = float(normalized["temp"].rstrip("°C"))
-            except (ValueError, AttributeError):
-                _LOGGER.warning("Could not parse temperature value: %s", normalized["temp"])
-
-        # Convert CurrentHeight from micrometers to millimeters
-        if "CurrentHeight" in normalized and isinstance(normalized["CurrentHeight"], (int, float)):
-            normalized["CurrentHeight"] = normalized["CurrentHeight"] / 1000.0
-
-        return normalized
+    # Secondary endpoints can fail independently and recover on their own schedules.
+    info, *_ = await asyncio.gather(
+        identity(),
+        analytics.async_refresh(),
+        maintenance.async_refresh(),
+        camera.async_refresh(),
+    )
+    firmware = status.data["firmware_version"]
+    device = DeviceInfo(
+        identifiers={(DOMAIN, entry.entry_id)},
+        name=info.get("printerName", entry.title),
+        manufacturer=MANUFACTURER,
+        model=info.get("machineType", MODEL),
+        sw_version=str(firmware) if firmware is not None else None,
+    )
+    return AthenaRuntime(client, device, status, analytics, maintenance, camera)

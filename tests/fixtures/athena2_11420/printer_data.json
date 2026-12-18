@@ -1,0 +1,14 @@
+{
+  "bitdepth": 8,
+  "machineType": "Athena2-16K",
+  "pixelsize": {
+    "X": 14.0,
+    "Y": 19.0
+  },
+  "printerName": "Example Athena",
+  "resolution": {
+    "X": 15120,
+    "Y": 6230
+  },
+  "screentype": "16k"
+}

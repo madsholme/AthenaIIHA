@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect to Athena II Printer",
-        "description": "Enter your Athena II printer connection details",
+        "description": "Connect to a local Athena II for read-only monitoring and camera access.",
         "data": {
           "host": "IP Address or Hostname",
           "port": "Port",
@@ -11,16 +11,16 @@
           "camera_fps": "Camera Frame Rate (FPS)"
         },
         "data_description": {
-          "host": "The IP address or hostname of your Athena II printer",
+          "host": "Printer IP address or hostname, without a scheme, port or path",
           "port": "The port number (default: 80)",
-          "scan_interval": "How often to poll the printer for updates (10-300 seconds)",
-          "camera_fps": "Camera refresh rate (0.1-5 FPS). Higher = smoother but more CPU. 1=default, 5=near real-time"
+          "scan_interval": "How often to refresh status and analytics (10–300 seconds, default 30).",
+          "camera_fps": "Maximum frame rate while viewing the camera (0.1–5 fps, default 1). Higher rates use more CPU."
         }
       }
     },
     "error": {
       "cannot_connect": "Failed to connect to the printer. Please check the IP address and ensure the printer is powered on and connected to the network.",
-      "invalid_data": "The printer returned invalid data. Please ensure this is an Athena II printer.",
+      "invalid_data": "Check the host and port. The printer must return a valid Athena status response.",
       "unknown": "An unexpected error occurred. Please try again."
     },
     "abort": {
@@ -37,8 +37,8 @@
           "camera_fps": "Camera Frame Rate (FPS)"
         },
         "data_description": {
-          "scan_interval": "How often to poll the printer for updates (10-300 seconds)",
-          "camera_fps": "Camera refresh rate (0.1-5 FPS). Higher = smoother but more CPU. 1=default, 5=near real-time"
+          "scan_interval": "How often to refresh status and analytics (10–300 seconds, default 30).",
+          "camera_fps": "Maximum frame rate while viewing the camera (0.1–5 fps, default 1). Higher rates use more CPU."
         }
       }
     }
